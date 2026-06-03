@@ -1,0 +1,472 @@
+[
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\agent-skill-creator\\SKILL.md",
+    "desc": ">-",
+    "size": 39411
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-article-illustrator\\SKILL.md",
+    "desc": "Analyzes article structure, identifies positions requiring visual aids, generates illustrations with Type × Style × Palette three-dimension approach. Use when user asks to \"illustrate article\", \"add i",
+    "size": 16374
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-comic\\SKILL.md",
+    "desc": "Knowledge comic creator supporting multiple art styles and tones. Creates original educational comics with detailed panel layouts and batch-capable image generation. Use when user asks to create \"知识漫画",
+    "size": 21526
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-compress-image\\SKILL.md",
+    "desc": "Compresses images to WebP (default) or PNG with automatic tool selection. Use when user asks to \"compress image\", \"optimize image\", \"convert to webp\", or reduce image file size.",
+    "size": 2391
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-cover-image\\SKILL.md",
+    "desc": "Generates article cover images with 5 dimensions (type, palette, rendering, text, mood) combining 11 color palettes and 7 rendering styles. Supports cinematic (2.35:1), widescreen (16:9), and square (",
+    "size": 17079
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-danger-gemini-web\\SKILL.md",
+    "desc": "Generates images and text via reverse-engineered Gemini Web API. Supports text generation, image generation from prompts, reference images for vision input, and multi-turn conversations. Use when othe",
+    "size": 6500
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-danger-x-to-markdown\\SKILL.md",
+    "desc": "Converts X (Twitter) tweets and articles to markdown with YAML front matter. Uses reverse-engineered API requiring user consent. Use when user mentions \"X to markdown\", \"tweet to markdown\", \"save twee",
+    "size": 7332
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-diagram\\SKILL.md",
+    "desc": "Create professional, dark-themed SVG diagrams of any type ¡ª architecture diagrams, flowcharts, sequence diagrams, structural diagrams, mind maps, timelines, illustrative/conceptual diagrams, and more",
+    "size": 12246
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-electron-extract\\SKILL.md",
+    "desc": "Extracts resources and JavaScript from any installed Electron app (`.asar` bundle), restoring original sources from `.js.map` files when available or formatting minified code with Prettier otherwise. ",
+    "size": 10205
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-format-markdown\\SKILL.md",
+    "desc": "Formats plain text or markdown files with frontmatter, titles, summaries, headings, bold, lists, and code blocks. Use when user asks to \"format markdown\", \"beautify article\", \"add formatting\", or impr",
+    "size": 13925
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-image-gen\\SKILL.md",
+    "desc": "AI image generation with OpenAI GPT Image 2, Azure OpenAI, Google, OpenRouter, DashScope, Z.AI GLM-Image, MiniMax, Jimeng, Seedream and Replicate APIs. Supports text-to-image, reference images, aspect",
+    "size": 20299
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-infographic\\SKILL.md",
+    "desc": "Generate professional infographics with 21 layout types and 22 visual styles. Analyzes content, recommends layout×style combinations, and generates publication-ready infographics. Use when user asks t",
+    "size": 19133
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-markdown-to-html\\SKILL.md",
+    "desc": "Converts Markdown to styled HTML with WeChat-compatible themes. Supports code highlighting, math, Mermaid (rendered to PNG via headless Chrome), PlantUML, footnotes, alerts, infographics, and optional",
+    "size": 9970
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-post-to-wechat\\SKILL.md",
+    "desc": "Posts content to WeChat Official Account (微信公众号) via API or Chrome CDP. Supports article posting (文章) with HTML, markdown, or plain text input, and image-text posting (贴图, formerly 图文) with multiple i",
+    "size": 14520
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-post-to-weibo\\SKILL.md",
+    "desc": "Posts content to Weibo (微博). Supports regular posts with text, images, and videos, and headline articles (头条文章) with Markdown input via Chrome CDP. Use when user asks to \"post to Weibo\", \"发微博\", \"发布微博\"",
+    "size": 5432
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-post-to-x\\SKILL.md",
+    "desc": "Posts content and articles to X (Twitter). Supports regular posts with images/videos and X Articles (long-form Markdown). In Codex, honor explicit requests for the Codex Chrome plugin/@chrome by using",
+    "size": 17624
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-slide-deck\\SKILL.md",
+    "desc": "Generates professional slide deck images from content. Creates outlines with style instructions, then generates individual slide images. Use when user asks to \"create slides\", \"make a presentation\", \"",
+    "size": 22548
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-translate\\SKILL.md",
+    "desc": "Translates articles and documents between languages with three modes - quick (direct), normal (analyze then translate), and refined (analyze, translate, review, polish). Supports custom glossaries and",
+    "size": 15918
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-url-to-markdown\\SKILL.md",
+    "desc": "Fetch any URL and convert to markdown using baoyu-fetch CLI (Chrome CDP with site-specific adapters). Built-in adapters for X/Twitter, YouTube transcripts, Hacker News threads, and generic pages via D",
+    "size": 8468
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-wechat-summary\\SKILL.md",
+    "desc": "Summarizes WeChat group chat highlights into a structured digest using the local wx-cli binary (https://github.com/jackwener/wx-cli). Generates a normal digest by default; a roast (毒舌) version is opt-",
+    "size": 29881
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-xhs-images\\SKILL.md",
+    "desc": "Generates infographic image card series with 12 visual styles, 8 layouts, and 3 color palettes. Breaks content into 1-10 cartoon-style image cards optimized for social media engagement. Use when user ",
+    "size": 27778
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\baoyu-youtube-transcript\\SKILL.md",
+    "desc": "Downloads YouTube video transcripts/subtitles and cover images by URL or video ID. Supports multiple languages, translation, chapters, and speaker identification. Caches raw data for fast re-formattin",
+    "size": 9592
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\brainstorming\\SKILL.md",
+    "desc": "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation.",
+    "size": 10598
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\dispatching-parallel-agents\\SKILL.md",
+    "desc": "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies",
+    "size": 6417
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\executing-plans\\SKILL.md",
+    "desc": "Use when you have a written implementation plan to execute in a separate session with review checkpoints",
+    "size": 2469
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\find-skills\\SKILL.md",
+    "desc": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This sk",
+    "size": 5430
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\finishing-a-development-branch\\SKILL.md",
+    "desc": "Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development work by presenting structured options for merge, PR, or cleanup",
+    "size": 7043
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\frontend-design\\SKILL.md",
+    "desc": "Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, artifacts, posters, or applications (examples inclu",
+    "size": 4440
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-autoplan\\SKILL.md",
+    "desc": "Auto-review pipeline — reads the full CEO, design, eng, and DX review skills from disk and runs them sequentially with auto-decisions using 6 decision principles. (gstack)",
+    "size": 90112
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-benchmark-models\\SKILL.md",
+    "desc": "Cross-model benchmark for gstack skills. (gstack)",
+    "size": 29231
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-benchmark\\SKILL.md",
+    "desc": "Performance regression detection using the browse daemon. (gstack)",
+    "size": 32714
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-canary\\SKILL.md",
+    "desc": "Post-deploy canary monitoring. (gstack)",
+    "size": 47637
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-careful\\SKILL.md",
+    "desc": "Safety guardrails for destructive commands. (gstack)",
+    "size": 2547
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-codex\\SKILL.md",
+    "desc": "OpenAI Codex CLI wrapper — three modes. (gstack)",
+    "size": 79520
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-context-restore\\SKILL.md",
+    "desc": "Restore working context saved earlier by /context-save. (gstack)",
+    "size": 42091
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-context-save\\SKILL.md",
+    "desc": "Save working context. (gstack)",
+    "size": 45736
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-cso\\SKILL.md",
+    "desc": "Chief Security Officer mode. (gstack)",
+    "size": 78261
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-design-consultation\\SKILL.md",
+    "desc": "Design consultation: understands your product, researches the landscape, proposes a complete design system (aesthetic, typography, color, layout, spacing, motion), and generates font+color preview... ",
+    "size": 79804
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-design-html\\SKILL.md",
+    "desc": "Design finalization: generates production-quality Pretext-native HTML/CSS. (gstack)",
+    "size": 67257
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-design-review\\SKILL.md",
+    "desc": "Designer's eye QA: finds visual inconsistency, spacing issues, hierarchy problems, AI slop patterns, and slow interactions — then fixes them. (gstack)",
+    "size": 96038
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-design-shotgun\\SKILL.md",
+    "desc": "Design shotgun: generate multiple AI design variants, open a comparison board, collect structured feedback, and iterate. (gstack)",
+    "size": 63542
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-devex-review\\SKILL.md",
+    "desc": "Live developer experience audit. (gstack)",
+    "size": 65009
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-document-generate\\SKILL.md",
+    "desc": "Generate missing documentation from scratch for a feature, module, or entire project. (gstack)",
+    "size": 54479
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-document-release\\SKILL.md",
+    "desc": "Post-ship documentation update. (gstack)",
+    "size": 59459
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-freeze\\SKILL.md",
+    "desc": "Restrict file edits to a specific directory for the session. (gstack)",
+    "size": 3144
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-gstack-upgrade\\SKILL.md",
+    "desc": "Upgrade gstack to the latest version.",
+    "size": 10793
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-guard\\SKILL.md",
+    "desc": "Full safety mode: destructive command warnings + directory-scoped edits. (gstack)",
+    "size": 3289
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-health\\SKILL.md",
+    "desc": "Code quality dashboard. (gstack)",
+    "size": 48674
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-investigate\\SKILL.md",
+    "desc": "Systematic debugging with root cause investigation. (gstack)",
+    "size": 50983
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-ios-clean\\SKILL.md",
+    "desc": "Remove the DebugBridge SPM package and all #if DEBUG wiring from an iOS app. (gstack)",
+    "size": 41799
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-ios-design-review\\SKILL.md",
+    "desc": "Visual design audit for iOS apps on real hardware. (gstack)",
+    "size": 42385
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-ios-fix\\SKILL.md",
+    "desc": "Autonomous iOS bug fixer. (gstack)",
+    "size": 41506
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-ios-qa\\SKILL.md",
+    "desc": "Live-device iOS QA for SwiftUI apps. (gstack)",
+    "size": 47619
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-ios-sync\\SKILL.md",
+    "desc": "Regenerate the iOS debug bridge against the latest upstream gstack templates. (gstack)",
+    "size": 41497
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-land-and-deploy\\SKILL.md",
+    "desc": "Land and deploy workflow. (gstack)",
+    "size": 91356
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-landing-report\\SKILL.md",
+    "desc": "Read-only queue dashboard for workspace-aware ship. (gstack)",
+    "size": 43695
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-learn\\SKILL.md",
+    "desc": "Manage project learnings.",
+    "size": 42484
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-make-pdf\\SKILL.md",
+    "desc": "Turn any markdown file into a publication-quality PDF. (gstack)",
+    "size": 29786
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-office-hours\\SKILL.md",
+    "desc": "YC Office Hours — two modes. (gstack)",
+    "size": 117179
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-open-gstack-browser\\SKILL.md",
+    "desc": "Launch GStack Browser — AI-controlled Chromium with the sidebar extension baked in.",
+    "size": 46851
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-pair-agent\\SKILL.md",
+    "desc": "Pair a remote AI agent with your browser. (gstack)",
+    "size": 47671
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-plan-ceo-review\\SKILL.md",
+    "desc": "",
+    "size": 135789
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-plan-design-review\\SKILL.md",
+    "desc": "",
+    "size": 111617
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-plan-devex-review\\SKILL.md",
+    "desc": "",
+    "size": 110572
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-plan-eng-review\\SKILL.md",
+    "desc": "",
+    "size": 106703
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-plan-tune\\SKILL.md",
+    "desc": "Self-tuning question sensitivity + developer psychographic for gstack (v1: observational). (gstack)",
+    "size": 63682
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-qa-only\\SKILL.md",
+    "desc": "Report-only QA testing. (gstack)",
+    "size": 57033
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-qa\\SKILL.md",
+    "desc": "Systematically QA test a web application and fix bugs found. (gstack)",
+    "size": 74333
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-retro\\SKILL.md",
+    "desc": "Weekly engineering retrospective. (gstack)",
+    "size": 82734
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-review\\SKILL.md",
+    "desc": "Pre-landing PR review. (gstack)",
+    "size": 94106
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-scrape\\SKILL.md",
+    "desc": "Pull data from a web page. (gstack)",
+    "size": 44363
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-setup-browser-cookies\\SKILL.md",
+    "desc": "Import cookies from your real Chromium browser into the headless browse session. (gstack)",
+    "size": 26548
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-setup-deploy\\SKILL.md",
+    "desc": "Configure deployment settings for /land-and-deploy.",
+    "size": 44617
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-setup-gbrain\\SKILL.md",
+    "desc": "Set up gbrain for this coding agent: install the CLI, initialize a local PGLite or Supabase brain, register MCP, capture per-remote trust policy. (gstack)",
+    "size": 81544
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-ship\\SKILL.md",
+    "desc": "Ship workflow: detect + merge base branch, run tests, review diff, bump VERSION, update CHANGELOG, commit, push, create PR. (gstack)",
+    "size": 68401
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-skillify\\SKILL.md",
+    "desc": "Codify the most recent successful /scrape flow into a permanent browser-skill on disk. (gstack)",
+    "size": 54208
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-spec\\SKILL.md",
+    "desc": "Turn vague intent into a precise, executable spec in five phases. (gstack)",
+    "size": 109062
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-sync-gbrain\\SKILL.md",
+    "desc": "Keep gbrain current with this repo's code and refresh agent search guidance in CLAUDE.md. Wraps the gstack-gbrain-sync orchestrator with state (gstack)",
+    "size": 53320
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack-unfreeze\\SKILL.md",
+    "desc": "Clear the freeze boundary set by /freeze, allowing edits to all directories again. (gstack)",
+    "size": 1498
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\gstack\\SKILL.md",
+    "desc": "Fast headless browser for QA testing and site dogfooding. (gstack)",
+    "size": 48612
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\manim-composer\\SKILL.md",
+    "desc": "|",
+    "size": 4700
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\manim-video-teacher\\SKILL.md",
+    "desc": "专注于使用 Manim 生成动画教学视频的完整流程与专业建议。适用于用户用中文提示语让 Codex 生成脚本、分镜、Manim 代码、渲染命令或优化教学视频质量与节奏，并输出 MP4。",
+    "size": 2619
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\manimce-best-practices\\SKILL.md",
+    "desc": "|",
+    "size": 5926
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\manimgl-best-practices\\SKILL.md",
+    "desc": "|",
+    "size": 7439
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\receiving-code-review\\SKILL.md",
+    "desc": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative",
+    "size": 6276
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\requesting-code-review\\SKILL.md",
+    "desc": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
+    "size": 2806
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\subagent-driven-development\\SKILL.md",
+    "desc": "Use when executing implementation plans with independent tasks in the current session",
+    "size": 12526
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\systematic-debugging\\SKILL.md",
+    "desc": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+    "size": 9860
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\test-driven-development\\SKILL.md",
+    "desc": "Use when implementing any feature or bugfix, before writing implementation code",
+    "size": 9857
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\using-git-worktrees\\SKILL.md",
+    "desc": "Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback",
+    "size": 7977
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\using-superpowers\\SKILL.md",
+    "desc": "Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions",
+    "size": 5405
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\verification-before-completion\\SKILL.md",
+    "desc": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence",
+    "size": 4149
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\writing-plans\\SKILL.md",
+    "desc": "Use when you have a spec or requirements for a multi-step task, before touching code",
+    "size": 6086
+  },
+  {
+    "name": "C:\\Users\\皮皮/.claude/skills\\writing-skills\\SKILL.md",
+    "desc": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
+    "size": 22538
+  }
+]
