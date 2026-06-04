@@ -212,14 +212,14 @@
     for(var wi=0;wi<12;wi++){
       var r=wi*25+wavePhase*15;
       ctx.strokeStyle=colorStr;ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.arc(srcX,srcX,r,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.arc(srcX,H*0.5,r,0,Math.PI*2);ctx.stroke();
     }
     ctx.globalAlpha=1;
 
-    ctx.fillStyle='#ffd93d';ctx.beginPath();ctx.arc(srcX,srcX,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffd93d';ctx.beginPath();ctx.arc(srcX,H*0.5,8,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#cc9900';ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle='#ffd93d';ctx.font='10px sans-serif';ctx.textAlign='center';
-    ctx.fillText('S',srcX,srcX-14);
+    ctx.fillText('S',srcX,H*0.5-14);
 
     var numRays=30;
     for(var ri=0;ri<numRays;ri++){

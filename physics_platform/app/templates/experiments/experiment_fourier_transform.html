@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}傅里叶变换可视化 — Kinetic M&P{% endblock %}
+{% block extra_head %}
+<style>
+  .exp-layout{display:flex;gap:0;height:calc(100vh - 120px);min-height:500px}
+  .exp-sim-area{flex:1;display:flex;flex-direction:column;min-width:0}
+  .exp-canvas-wrap{flex:1;position:relative;background:var(--bg,#0f0f1a);min-height:300px}
+  .exp-canvas-wrap canvas{display:block;width:100%;height:100%}
+  .exp-side-panel{width:300px;min-width:260px;background:var(--panel,#161625);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+  .exp-panel-section{padding:12px 14px;border-bottom:1px solid var(--border)}
+  .exp-panel-section h3{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .exp-btn{padding:8px 12px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text-primary);margin:2px}
+  .exp-btn.active{background:var(--accent,#e94560);color:#fff}
+  .exp-data-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .exp-data-item{background:rgba(255,255,255,0.03);border-radius:6px;padding:6px 8px;border:1px solid var(--border)}
+  .exp-data-item .label{font-size:10px;color:var(--text-muted);margin-bottom:1px}
+  .exp-data-item .value{font-size:14px;font-weight:700}
+  .exp-data-item .unit{font-size:10px;color:var(--text-muted);font-weight:400}
+  @media(max-width:900px){.exp-layout{flex-direction:column;height:auto}.exp-side-panel{width:100%;border-left:none;border-top:1px solid var(--border)}.exp-canvas-wrap{height:50vh;min-height:250px}}
+</style>
+{% endblock %}
+{% block content %}
+<div style="padding:0;background:var(--bg,#0f0f1a);">
+  <div style="text-align:center;padding:10px 20px;background:linear-gradient(135deg,#1a1a30,#0f0f1a);border-bottom:1px solid var(--border);">
+    <div style="font-size:18px;font-weight:700;color:var(--amber);">📊 傅里叶变换可视化</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Fourier Transform — 时域 ↔ 频域</div>
+  </div>
+  <div style="padding:6px 20px;background:#0f0f1a;border-bottom:1px solid var(--border);">
+    <a href="/experiments" style="color:var(--cyan);text-decoration:none;font-size:13px;">← 返回实验列表</a>
+  </div>
+  <div class="exp-layout">
+    <div class="exp-sim-area">
+      <div class="exp-canvas-wrap"><canvas id="simCanvas"></canvas></div>
+    </div>
+    <div class="exp-side-panel">
+      <div class="exp-panel-section">
+        <h3>⚙️ 波形选择</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+          <button class="exp-btn active" id="btnSine" onclick="setWave('sine')">正弦波</button>
+          <button class="exp-btn" id="btnSquare" onclick="setWave('square')">方波</button>
+          <button class="exp-btn" id="btnSawtooth" onclick="setWave('sawtooth')">锯齿波</button>
+          <button class="exp-btn" id="btnTriangle" onclick="setWave('triangle')">三角波</button>
+          <button class="exp-btn" id="btnCustom" onclick="setWave('custom')">自定义叠加</button>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>⚙️ 谐波分量</h3>
+        <div id="harmonicSliders"></div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📊 频谱信息</h3>
+        <div class="exp-data-grid">
+          <div class="exp-data-item">
+            <div class="label">基频</div>
+            <div class="value" style="color:#ffd93d" id="dataF0">1.0 Hz</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">谐波数</div>
+            <div class="value" style="color:#4ecdc4" id="dataHarmonics">10</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">总功率</div>
+            <div class="value" style="color:#a855f7" id="dataPower">1.00</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">波形</div>
+            <div class="value" style="color:#ff6b6b" id="dataWaveType">正弦波</div>
+          </div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📖 知识点</h3>
+        <div style="font-size:0.82rem;color:var(--text-primary);line-height:1.7;">
+          傅里叶变换将时域信号分解为不同频率的正弦波叠加。方波需要无穷多奇次谐波，锯齿波需要所有整数次谐波。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var waveType = 'sine';
+  var harmonics = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var maxHarmonics = 10;
+
+  var canvas = document.getElementById('simCanvas');
+  var ctx = canvas.getContext('2d');
+
+  function getWaveValue(t, harmonics) {
+    var val = 0;
+    for (var i = 0; i < harmonics.length; i++) {
+      if (harmonics[i] > 0) {
+        val += harmonics[i] * Math.sin(2 * Math.PI * (i + 1) * t) / (i + 1);
+      }
+    }
+    return val;
+  }
+
+  function getSpectrum(harmonics) {
+    return harmonics.map(function(h, i) {
+      return { freq: i + 1, amp: h / (i + 1) };
+    });
+  }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.width / dpr, H = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f0f1a';
+    ctx.fillRect(0, 0, W, H);
+
+    var topH = H * 0.45;
+    var bottomH = H * 0.45;
+    var midY1 = topH / 2 + 20;
+    var midY2 = topH + 40 + bottomH / 2;
+
+    // 时域图
+    ctx.fillStyle = '#12121f';
+    ctx.fillRect(20, 20, W - 40, topH);
+    ctx.strokeStyle = '#333';
+    ctx.strokeRect(20, 20, W - 40, topH);
+
+    // 零线
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(20, midY1);
+    ctx.lineTo(W - 20, midY1);
+    ctx.stroke();
+
+    // 时域曲线
+    ctx.strokeStyle = '#4ecdc4';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var x = 0; x < W - 40; x++) {
+      var t = (x / (W - 40)) * 4;
+      var y = midY1 - getWaveValue(t, harmonics) * (topH * 0.35);
+      if (x === 0) ctx.moveTo(20 + x, y);
+      else ctx.lineTo(20 + x, y);
+    }
+    ctx.stroke();
+
+    // 时域标签
+    ctx.fillStyle = '#888';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('时域 f(t)', 25, 35);
+
+    // 频域图
+    ctx.fillStyle = '#12121f';
+    ctx.fillRect(20, topH + 40, W - 40, bottomH);
+    ctx.strokeStyle = '#333';
+    ctx.strokeRect(20, topH + 40, W - 40, bottomH);
+
+    // 频谱柱状图
+    var spectrum = getSpectrum(harmonics);
+    var barWidth = (W - 80) / maxHarmonics;
+    var maxAmp = 1;
+
+    spectrum.forEach(function(s, i) {
+      if (s.amp <= 0) return;
+      var barH = (s.amp / maxAmp) * (bottomH * 0.7);
+      var barX = 40 + i * barWidth;
+      var barY = topH + 40 + bottomH - 20 - barH;
+
+      // 渐变色
+      var gradient = ctx.createLinearGradient(barX, barY + barH, barX, barY);
+      gradient.addColorStop(0, '#4ecdc4');
+      gradient.addColorStop(1, '#a855f7');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(barX, barY, barWidth * 0.8, barH);
+
+      // 频率标签
+      ctx.fillStyle = '#888';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.freq, barX + barWidth * 0.4, topH + 40 + bottomH - 5);
+    });
+
+    // 频域标签
+    ctx.fillStyle = '#888';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('频域 F(ω)', 25, topH + 55);
+  }
+
+  function updateHarmonicSliders() {
+    var container = document.getElementById('harmonicSliders');
+    container.innerHTML = '';
+    for (var i = 0; i < maxHarmonics; i++) {
+      var div = document.createElement('div');
+      div.className = 'exp-slider-group';
+      div.innerHTML = '<div class="exp-slider-header">' +
+        '<span class="exp-slider-label">n=' + (i + 1) + '谐波</span>' +
+        '<span class="exp-slider-value" id="valH' + i + '">' + harmonics[i].toFixed(2) + '</span>' +
+        '</div>' +
+        '<input type="range" id="sliderH' + i + '" min="0" max="1" step="0.05" value="' + harmonics[i] + '">';
+      container.appendChild(div);
+
+      (function(idx) {
+        document.getElementById('sliderH' + idx).addEventListener('input', function() {
+          harmonics[idx] = parseFloat(this.value);
+          document.getElementById('valH' + idx).textContent = harmonics[idx].toFixed(2);
+          draw();
+          updateData();
+        });
+      })(i);
+    }
+  }
+
+  function updateData() {
+    var totalPower = harmonics.reduce(function(sum, h, i) {
+      return sum + (h * h) / ((i + 1) * (i + 1));
+    }, 0);
+    var activeHarmonics = harmonics.filter(function(h) { return h > 0.01; }).length;
+
+    document.getElementById('dataF0').textContent = '1.0 Hz';
+    document.getElementById('dataHarmonics').textContent = activeHarmonics;
+    document.getElementById('dataPower').textContent = totalPower.toFixed(2);
+  }
+
+  window.setWave = function(type) {
+    waveType = type;
+    document.querySelectorAll('.exp-panel-section .exp-btn').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    document.getElementById('btn' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('active');
+
+    switch(type) {
+      case 'sine':
+        harmonics = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        break;
+      case 'square':
+        harmonics = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0];
+        break;
+      case 'sawtooth':
+        harmonics = [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.125, 0.11, 0.1];
+        break;
+      case 'triangle':
+        harmonics = [1, 0, 0.11, 0, 0.04, 0, 0.02, 0, 0.01, 0];
+        break;
+      case 'custom':
+        harmonics = [0.8, 0.6, 0.4, 0.3, 0.2, 0.15, 0.1, 0.08, 0.05, 0.03];
+        break;
+    }
+
+    updateHarmonicSliders();
+    draw();
+    updateData();
+  };
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  resize();
+  updateHarmonicSliders();
+  updateData();
+})();
+</script>
+{% endblock %}

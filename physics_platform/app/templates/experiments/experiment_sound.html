@@ -75,8 +75,11 @@
           <input type="range" id="sliderTemp" min="0" max="40" step="1" value="20">
         </div>
         <div class="exp-slider-group">
-          <div class="exp-slider-header"><span class="exp-slider-label">频率 f</span><span class="exp-slider-value" id="valFreq">3.0 Hz</span></div>
-          <input type="range" id="sliderFreq" min="0.5" max="8" step="0.1" value="3">
+          <div class="exp-slider-header"><span class="exp-slider-label">频率 f</span><span class="exp-slider-value" id="valFreq">4.4 Hz (440Hz)</span></div>
+          <input type="range" id="sliderFreq" min="0.2" max="20" step="0.1" value="4.4">
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+          💡 声音频率 = 视觉频率 × 100 (可听范围: 20-2000Hz)
         </div>
       </div>
       <div class="exp-panel-section">
@@ -84,6 +87,9 @@
         <div class="exp-btn-row">
           <button class="exp-btn exp-btn-play" id="btnPlay">▶ 播放</button>
           <button class="exp-btn exp-btn-reset" id="btnReset">↺ 重置</button>
+        </div>
+        <div class="exp-btn-row" style="margin-top:8px;">
+          <button class="exp-btn" id="btnSound" style="background:var(--cyan);color:#fff;">🔊 声音: 开</button>
         </div>
         <div class="exp-speed-btns">
           <button class="exp-speed-btn" data-speed="0.25">0.25x</button>
@@ -132,6 +138,66 @@
 (function(){
   var CFG = { medium:'air', temp:20, freq:3, timeScale:1 };
   var S = { t:0, playing:false, waveFronts:[] };
+
+  // ===== Web Audio API 声音合成 =====
+  var audioCtx = null;
+  var oscillator = null;
+  var gainNode = null;
+  var soundEnabled = false;
+
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = 0;
+      gainNode.connect(audioCtx.destination);
+    } catch(e) {
+      console.log('Web Audio API 不支持');
+    }
+  }
+
+  function startSound() {
+    if (!audioCtx) initAudio();
+    if (!audioCtx) return;
+
+    if (oscillator) {
+      oscillator.stop();
+      oscillator.disconnect();
+    }
+
+    oscillator = audioCtx.createOscillator();
+    oscillator.type = 'sine';
+    oscillator.frequency.value = CFG.freq * 100; // 放大到可听范围 (20-20000Hz)
+    oscillator.connect(gainNode);
+    oscillator.start();
+    soundEnabled = true;
+
+    // 淡入
+    gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.1);
+  }
+
+  function stopSound() {
+    if (oscillator) {
+      // 淡出
+      gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+      setTimeout(function() {
+        if (oscillator) {
+          oscillator.stop();
+          oscillator.disconnect();
+          oscillator = null;
+        }
+      }, 150);
+    }
+    soundEnabled = false;
+  }
+
+  function updateSound() {
+    if (oscillator && soundEnabled) {
+      oscillator.frequency.value = CFG.freq * 100;
+    }
+  }
 
   var canvas = document.getElementById('simCanvas');
   var ctx = canvas.getContext('2d');
@@ -452,9 +518,32 @@
   document.getElementById('btnPlay').addEventListener('click', function() {
     S.playing = !S.playing;
     this.textContent = S.playing ? '⏸ 暂停' : '▶ 播放';
-    if (S.playing) { lastTime = 0; animId = requestAnimationFrame(animate); }
+    if (S.playing) {
+      lastTime = 0;
+      animId = requestAnimationFrame(animate);
+      startSound();
+    } else {
+      stopSound();
+    }
   });
-  document.getElementById('btnReset').addEventListener('click', reset);
+  document.getElementById('btnReset').addEventListener('click', function() {
+    stopSound();
+    reset();
+  });
+
+  // 声音开关
+  var soundOn = true;
+  document.getElementById('btnSound').addEventListener('click', function() {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? '🔊 声音: 开' : '🔇 声音: 关';
+    this.style.background = soundOn ? 'var(--cyan)' : 'var(--border)';
+    this.style.color = soundOn ? '#fff' : 'var(--text-primary)';
+    if (!soundOn) {
+      stopSound();
+    } else if (S.playing) {
+      startSound();
+    }
+  });
 
   document.querySelectorAll('.exp-speed-btn[data-speed]').forEach(function(b) {
     b.addEventListener('click', function() {
@@ -490,7 +579,9 @@
 
   document.getElementById('sliderFreq').addEventListener('input', function() {
     CFG.freq = parseFloat(this.value);
-    document.getElementById('valFreq').textContent = CFG.freq.toFixed(1) + ' Hz';
+    var soundFreq = Math.round(CFG.freq * 100);
+    document.getElementById('valFreq').textContent = CFG.freq.toFixed(1) + ' Hz (' + soundFreq + 'Hz)';
+    updateSound();
     updateData();
     draw();
     drawChartWave();
@@ -501,6 +592,11 @@
     drawChartWave();
     drawChartFront();
     drawChartSpeed();
+  });
+
+  // 页面离开时停止声音
+  window.addEventListener('beforeunload', function() {
+    stopSound();
   });
 
   resize();

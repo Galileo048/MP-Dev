@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}多普勒效应 — Kinetic M&P{% endblock %}
+{% block extra_head %}
+<style>
+  .exp-layout{display:flex;gap:0;height:calc(100vh - 120px);min-height:500px}
+  .exp-sim-area{flex:1;display:flex;flex-direction:column;min-width:0}
+  .exp-canvas-wrap{flex:1;position:relative;background:var(--bg,#0f0f1a);min-height:300px}
+  .exp-canvas-wrap canvas{display:block;width:100%;height:100%}
+  .exp-side-panel{width:300px;min-width:260px;background:var(--panel,#161625);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+  .exp-panel-section{padding:12px 14px;border-bottom:1px solid var(--border)}
+  .exp-panel-section h3{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .exp-slider-group{margin-bottom:8px}
+  .exp-slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+  .exp-slider-label{font-size:12px;color:var(--text-primary)}
+  .exp-slider-value{font-size:12px;font-weight:700;color:var(--cyan);min-width:65px;text-align:right}
+  input[type="range"]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:var(--border);outline:none;cursor:pointer}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent,#e94560);cursor:pointer}
+  .exp-btn-row{display:flex;gap:6px;margin-bottom:6px}
+  .exp-btn{flex:1;padding:8px 0;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text-primary)}
+  .exp-btn-play{background:var(--accent,#e94560);color:#fff}
+  .exp-data-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .exp-data-item{background:rgba(255,255,255,0.03);border-radius:6px;padding:6px 8px;border:1px solid var(--border)}
+  .exp-data-item .label{font-size:10px;color:var(--text-muted);margin-bottom:1px}
+  .exp-data-item .value{font-size:14px;font-weight:700}
+  .exp-data-item .unit{font-size:10px;color:var(--text-muted);font-weight:400}
+  .exp-formula-box{background:rgba(255,255,255,0.02);border-radius:6px;padding:8px 10px;border:1px solid var(--border);font-size:12px;line-height:1.8}
+  @media(max-width:900px){.exp-layout{flex-direction:column;height:auto}.exp-side-panel{width:100%;border-left:none;border-top:1px solid var(--border)}.exp-canvas-wrap{height:50vh;min-height:250px}}
+</style>
+{% endblock %}
+{% block content %}
+<div style="padding:0;background:var(--bg,#0f0f1a);">
+  <div style="text-align:center;padding:10px 20px;background:linear-gradient(135deg,#1a1a30,#0f0f1a);border-bottom:1px solid var(--border);">
+    <div style="font-size:18px;font-weight:700;color:var(--amber);">🔊 多普勒效应</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Doppler Effect — f' = f(v ± v₀)/(v ∓ vₛ)</div>
+  </div>
+  <div style="padding:6px 20px;background:#0f0f1a;border-bottom:1px solid var(--border);">
+    <a href="/experiments" style="color:var(--cyan);text-decoration:none;font-size:13px;">← 返回实验列表</a>
+  </div>
+  <div class="exp-layout">
+    <div class="exp-sim-area">
+      <div class="exp-canvas-wrap"><canvas id="simCanvas"></canvas></div>
+    </div>
+    <div class="exp-side-panel">
+      <div class="exp-panel-section">
+        <h3>⚙️ 参数设置</h3>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">波源频率 f₀</span>
+            <span class="exp-slider-value" id="valF0">440 Hz</span>
+          </div>
+          <input type="range" id="sliderF0" min="100" max="1000" step="10" value="440">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">波源速度 vₛ</span>
+            <span class="exp-slider-value" id="valVs">50 m/s</span>
+          </div>
+          <input type="range" id="sliderVs" min="0" max="200" step="5" value="50">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">声速 v</span>
+            <span class="exp-slider-value" id="valV">340 m/s</span>
+          </div>
+          <input type="range" id="sliderV" min="100" max="500" step="10" value="340">
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>▶️ 控制</h3>
+        <div class="exp-btn-row">
+          <button class="exp-btn exp-btn-play" id="btnPlay">▶ 播放</button>
+          <button class="exp-btn" id="btnReset">↺ 重置</button>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📊 实时数据</h3>
+        <div class="exp-data-grid">
+          <div class="exp-data-item">
+            <div class="label">前方频率</div>
+            <div class="value" style="color:#ff6b6b" id="dataFFront">520 Hz</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">后方频率</div>
+            <div class="value" style="color:#4ecdc4" id="dataFBack">380 Hz</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">频率变化</div>
+            <div class="value" style="color:#ffd93d" id="dataFDelta">±18.2%</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">马赫数</div>
+            <div class="value" style="color:#a855f7" id="dataMach">0.15</div>
+          </div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📐 公式</h3>
+        <div class="exp-formula-box">
+          <div>靠近: f' = f₀·v/(v-vₛ)</div>
+          <div>远离: f' = f₀·v/(v+vₛ)</div>
+          <div>马赫数: Ma = vₛ/v</div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📖 知识点</h3>
+        <div style="font-size:0.82rem;color:var(--text-primary);line-height:1.7;">
+          多普勒效应：波源与观察者相对运动时，观察者接收到的频率发生变化。救护车靠近时警笛声变尖（频率高），远离时变低沉。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var CFG = { f0: 440, vs: 50, v: 340 };
+  var S = { t: 0, sourceX: 0, playing: false, waves: [] };
+
+  var canvas = document.getElementById('simCanvas');
+  var ctx = canvas.getContext('2d');
+
+  function getFFront() { return CFG.f0 * CFG.v / (CFG.v - CFG.vs); }
+  function getFBack() { return CFG.f0 * CFG.v / (CFG.v + CFG.vs); }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.width / dpr, H = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f0f1a';
+    ctx.fillRect(0, 0, W, H);
+
+    var cy = H / 2;
+    var sourceX = W / 2 + S.sourceX * (W / 2);
+
+    // 波纹
+    S.waves.forEach(function(wave, i) {
+      var age = S.t - wave.t;
+      var radius = age * CFG.v * 0.8;
+      var alpha = Math.max(0, 1 - age * 0.15);
+      if (alpha <= 0) return;
+
+      ctx.strokeStyle = wave.color.replace('1)', alpha + ')');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(wave.x, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // 波源
+    ctx.fillStyle = '#ffd93d';
+    ctx.beginPath();
+    ctx.arc(sourceX, cy, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 标签
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('波源', sourceX, cy - 20);
+
+    // 频率标签
+    ctx.fillStyle = '#ff6b6b';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('f前=' + getFFront().toFixed(0) + 'Hz', sourceX + 100, cy - 40);
+    ctx.fillStyle = '#4ecdc4';
+    ctx.fillText('f后=' + getFBack().toFixed(0) + 'Hz', sourceX - 100, cy - 40);
+
+    // 说明文字
+    ctx.fillStyle = '#888';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('→ 靠近方向', W - 80, H - 20);
+    ctx.fillText('← 远离方向', 80, H - 20);
+
+    // 清理旧波
+    S.waves = S.waves.filter(function(w) { return S.t - w.t < 3; });
+  }
+
+  function updateData() {
+    var fFront = getFFront();
+    var fBack = getFBack();
+    var delta = ((fFront - CFG.f0) / CFG.f0 * 100);
+    var mach = CFG.vs / CFG.v;
+
+    document.getElementById('dataFFront').innerHTML = fFront.toFixed(0) + ' <span class="unit">Hz</span>';
+    document.getElementById('dataFBack').innerHTML = fBack.toFixed(0) + ' <span class="unit">Hz</span>';
+    document.getElementById('dataFDelta').innerHTML = '±' + delta.toFixed(1) + '%';
+    document.getElementById('dataMach').innerHTML = mach.toFixed(2);
+  }
+
+  var lastTime = 0, animId = null, waveTimer = 0;
+  function animate(timestamp) {
+    if (!S.playing) return;
+    if (!lastTime) lastTime = timestamp;
+    var dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    S.t += dt;
+    S.sourceX += CFG.vs * dt * 0.003;
+    if (S.sourceX > 0.8) S.sourceX = -0.8;
+
+    waveTimer += dt;
+    var waveInterval = 1 / CFG.f0 * 5;
+    if (waveTimer >= waveInterval) {
+      waveTimer = 0;
+      var dpr = window.devicePixelRatio || 1;
+      var W = canvas.width / dpr;
+      var sourceX = W / 2 + S.sourceX * (W / 2);
+      S.waves.push({
+        x: sourceX,
+        t: S.t,
+        color: 'rgba(78, 205, 196, 1)'
+      });
+    }
+
+    draw();
+    if (S.playing) animId = requestAnimationFrame(animate);
+  }
+
+  function reset() {
+    S.playing = false;
+    S.t = 0;
+    S.sourceX = -0.5;
+    S.waves = [];
+    waveTimer = 0;
+    lastTime = 0;
+    if (animId) cancelAnimationFrame(animId);
+    document.getElementById('btnPlay').textContent = '▶ 播放';
+    draw();
+    updateData();
+  }
+
+  document.getElementById('btnPlay').addEventListener('click', function() {
+    S.playing = !S.playing;
+    document.getElementById('btnPlay').textContent = S.playing ? '⏸ 暂停' : '▶ 播放';
+    if (S.playing) { lastTime = 0; animId = requestAnimationFrame(animate); }
+  });
+  document.getElementById('btnReset').addEventListener('click', reset);
+
+  document.getElementById('sliderF0').addEventListener('input', function() {
+    CFG.f0 = parseFloat(this.value);
+    document.getElementById('valF0').textContent = CFG.f0 + ' Hz';
+    updateData();
+  });
+  document.getElementById('sliderVs').addEventListener('input', function() {
+    CFG.vs = parseFloat(this.value);
+    document.getElementById('valVs').textContent = CFG.vs + ' m/s';
+    updateData();
+  });
+  document.getElementById('sliderV').addEventListener('input', function() {
+    CFG.v = parseFloat(this.value);
+    document.getElementById('valV').textContent = CFG.v + ' m/s';
+    updateData();
+  });
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  resize();
+  updateData();
+})();
+</script>
+{% endblock %}

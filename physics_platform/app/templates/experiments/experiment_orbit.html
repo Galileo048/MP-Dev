@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}开普勒轨道 — Kinetic M&P{% endblock %}
+{% block extra_head %}
+<style>
+  .exp-layout{display:flex;gap:0;height:calc(100vh - 120px);min-height:500px}
+  .exp-sim-area{flex:1;display:flex;flex-direction:column;min-width:0}
+  .exp-canvas-wrap{flex:1;position:relative;background:var(--bg,#0f0f1a);min-height:300px}
+  .exp-canvas-wrap canvas{display:block;width:100%;height:100%}
+  .exp-side-panel{width:300px;min-width:260px;background:var(--panel,#161625);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+  .exp-panel-section{padding:12px 14px;border-bottom:1px solid var(--border)}
+  .exp-panel-section h3{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .exp-slider-group{margin-bottom:8px}
+  .exp-slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+  .exp-slider-label{font-size:12px;color:var(--text-primary)}
+  .exp-slider-value{font-size:12px;font-weight:700;color:var(--cyan);min-width:65px;text-align:right}
+  input[type="range"]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:var(--border);outline:none;cursor:pointer}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent,#e94560);cursor:pointer}
+  .exp-btn-row{display:flex;gap:6px;margin-bottom:6px}
+  .exp-btn{flex:1;padding:8px 0;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text-primary)}
+  .exp-btn-play{background:var(--accent,#e94560);color:#fff}
+  .exp-data-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .exp-data-item{background:rgba(255,255,255,0.03);border-radius:6px;padding:6px 8px;border:1px solid var(--border)}
+  .exp-data-item .label{font-size:10px;color:var(--text-muted);margin-bottom:1px}
+  .exp-data-item .value{font-size:14px;font-weight:700}
+  .exp-data-item .unit{font-size:10px;color:var(--text-muted);font-weight:400}
+  .exp-formula-box{background:rgba(255,255,255,0.02);border-radius:6px;padding:8px 10px;border:1px solid var(--border);font-size:12px;line-height:1.8}
+  @media(max-width:900px){.exp-layout{flex-direction:column;height:auto}.exp-side-panel{width:100%;border-left:none;border-top:1px solid var(--border)}.exp-canvas-wrap{height:50vh;min-height:250px}}
+</style>
+{% endblock %}
+{% block content %}
+<div style="padding:0;background:var(--bg,#0f0f1a);">
+  <div style="text-align:center;padding:10px 20px;background:linear-gradient(135deg,#1a1a30,#0f0f1a);border-bottom:1px solid var(--border);">
+    <div style="font-size:18px;font-weight:700;color:var(--amber);">🪐 开普勒轨道</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Kepler Orbit — 椭圆轨道，面积速度恒定</div>
+  </div>
+  <div style="padding:6px 20px;background:#0f0f1a;border-bottom:1px solid var(--border);">
+    <a href="/experiments" style="color:var(--cyan);text-decoration:none;font-size:13px;">← 返回实验列表</a>
+  </div>
+  <div class="exp-layout">
+    <div class="exp-sim-area">
+      <div class="exp-canvas-wrap"><canvas id="simCanvas"></canvas></div>
+    </div>
+    <div class="exp-side-panel">
+      <div class="exp-panel-section">
+        <h3>⚙️ 轨道参数</h3>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">离心率 e</span>
+            <span class="exp-slider-value" id="valE">0.5</span>
+          </div>
+          <input type="range" id="sliderE" min="0" max="0.95" step="0.01" value="0.5">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">半长轴 a</span>
+            <span class="exp-slider-value" id="valA">150 px</span>
+          </div>
+          <input type="range" id="sliderA" min="50" max="250" step="10" value="150">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">轨道速度</span>
+            <span class="exp-slider-value" id="valSpeed">1.0x</span>
+          </div>
+          <input type="range" id="sliderSpeed" min="0.2" max="3" step="0.1" value="1">
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>▶️ 控制</h3>
+        <div class="exp-btn-row">
+          <button class="exp-btn exp-btn-play" id="btnPlay">▶ 播放</button>
+          <button class="exp-btn" id="btnReset">↺ 重置</button>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📊 实时数据</h3>
+        <div class="exp-data-grid">
+          <div class="exp-data-item">
+            <div class="label">当前距离 r</div>
+            <div class="value" style="color:#4ecdc4" id="dataR">150 px</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">轨道速度 v</div>
+            <div class="value" style="color:#ffd93d" id="dataV">1.0</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">近日点距离</div>
+            <div class="value" style="color:#ff6b6b" id="dataPeri">75 px</div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">远日点距离</div>
+            <div class="value" style="color:#a855f7" id="dataApo">225 px</div>
+          </div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📐 开普勒定律</h3>
+        <div class="exp-formula-box">
+          <div>1. 轨道是椭圆，恒星在焦点</div>
+          <div>2. 面积速度恒定 (dA/dt = const)</div>
+          <div>3. T² ∝ a³</div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📖 知识点</h3>
+        <div style="font-size:0.82rem;color:var(--text-primary);line-height:1.7;">
+          开普勒第二定律：行星与恒星连线在相等时间内扫过相等面积。因此行星在近日点运动快，远日点运动慢。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var CFG = { e: 0.5, a: 150, speed: 1 };
+  var S = { theta: 0, playing: false };
+
+  var canvas = document.getElementById('simCanvas');
+  var ctx = canvas.getContext('2d');
+
+  function getR(theta) {
+    return CFG.a * (1 - CFG.e * CFG.e) / (1 + CFG.e * Math.cos(theta));
+  }
+
+  function getSpeed(theta) {
+    var r = getR(theta);
+    return Math.sqrt(2 - 1 / (r / CFG.a)) * CFG.speed;
+  }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.width / dpr, H = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f0f1a';
+    ctx.fillRect(0, 0, W, H);
+
+    var cx = W / 2;
+    var cy = H / 2;
+
+    // 轨道椭圆
+    var b = CFG.a * Math.sqrt(1 - CFG.e * CFG.e);
+    var focus = CFG.a * CFG.e;
+
+    ctx.strokeStyle = '#4ecdc444';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx - focus, cy, CFG.a, b, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 恒星（焦点）
+    ctx.fillStyle = '#ffd93d';
+    ctx.beginPath();
+    ctx.arc(cx - focus, cy, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('★', cx - focus, cy + 4);
+
+    // 行星
+    var r = getR(S.theta);
+    var px = cx - focus + r * Math.cos(S.theta);
+    var py = cy - r * Math.sin(S.theta);
+
+    // 连线
+    ctx.strokeStyle = '#ff6b6b44';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx - focus, cy);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 行星
+    ctx.fillStyle = '#4ecdc4';
+    ctx.beginPath();
+    ctx.arc(px, py, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 速度箭头
+    var speed = getSpeed(S.theta);
+    var vLen = speed * 20;
+    var vAngle = S.theta + Math.PI / 2;
+    ctx.strokeStyle = '#ffd93d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + vLen * Math.cos(vAngle), py - vLen * Math.sin(vAngle));
+    ctx.stroke();
+
+    // 标签
+    ctx.fillStyle = '#888';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('恒星', cx - focus, cy - 25);
+    ctx.fillStyle = '#4ecdc4';
+    ctx.fillText('r=' + r.toFixed(0), px + 20, py - 15);
+
+    // 面积示意（扇形）
+    if (S.playing) {
+      ctx.fillStyle = '#4ecdc411';
+      ctx.beginPath();
+      ctx.moveTo(cx - focus, cy);
+      ctx.arc(cx - focus, cy, r, -S.theta, -S.theta + 0.1);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function updateData() {
+    var r = getR(S.theta);
+    var speed = getSpeed(S.theta);
+    var rPeri = CFG.a * (1 - CFG.e);
+    var rApo = CFG.a * (1 + CFG.e);
+
+    document.getElementById('dataR').innerHTML = r.toFixed(0) + ' <span class="unit">px</span>';
+    document.getElementById('dataV').innerHTML = speed.toFixed(2);
+    document.getElementById('dataPeri').innerHTML = rPeri.toFixed(0) + ' <span class="unit">px</span>';
+    document.getElementById('dataApo').innerHTML = rApo.toFixed(0) + ' <span class="unit">px</span>';
+  }
+
+  var lastTime = 0, animId = null;
+  function animate(timestamp) {
+    if (!S.playing) return;
+    if (!lastTime) lastTime = timestamp;
+    var dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    var r = getR(S.theta);
+    var dTheta = (CFG.speed * dt * 50) / (r * r);
+    S.theta += dTheta;
+
+    draw();
+    updateData();
+    if (S.playing) animId = requestAnimationFrame(animate);
+  }
+
+  function reset() {
+    S.playing = false;
+    S.theta = 0;
+    lastTime = 0;
+    if (animId) cancelAnimationFrame(animId);
+    document.getElementById('btnPlay').textContent = '▶ 播放';
+    draw();
+    updateData();
+  }
+
+  document.getElementById('btnPlay').addEventListener('click', function() {
+    S.playing = !S.playing;
+    document.getElementById('btnPlay').textContent = S.playing ? '⏸ 暂停' : '▶ 播放';
+    if (S.playing) { lastTime = 0; animId = requestAnimationFrame(animate); }
+  });
+  document.getElementById('btnReset').addEventListener('click', reset);
+
+  document.getElementById('sliderE').addEventListener('input', function() {
+    CFG.e = parseFloat(this.value);
+    document.getElementById('valE').textContent = CFG.e.toFixed(2);
+    reset();
+  });
+  document.getElementById('sliderA').addEventListener('input', function() {
+    CFG.a = parseFloat(this.value);
+    document.getElementById('valA').textContent = CFG.a + ' px';
+    reset();
+  });
+  document.getElementById('sliderSpeed').addEventListener('input', function() {
+    CFG.speed = parseFloat(this.value);
+    document.getElementById('valSpeed').textContent = CFG.speed.toFixed(1) + 'x';
+  });
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  resize();
+  updateData();
+})();
+</script>
+{% endblock %}

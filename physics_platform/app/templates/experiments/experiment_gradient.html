@@ -237,9 +237,15 @@
 
     // Color fill
     if(showFill){
-      var imgData = cCtx.createImageData(Math.ceil(cw), Math.ceil(ch));
-      for(var iy2=0;iy2<ch;iy2++){
-        for(var ix2=0;ix2<cw;ix2++){
+      var fillW = Math.ceil(cw);
+      var fillH = Math.ceil(ch);
+      var tempCanvas = document.createElement('canvas');
+      tempCanvas.width = fillW;
+      tempCanvas.height = fillH;
+      var tempCtx = tempCanvas.getContext('2d');
+      var imgData = tempCtx.createImageData(fillW, fillH);
+      for(var iy2=0;iy2<fillH;iy2++){
+        for(var ix2=0;ix2<fillW;ix2++){
           var xv2 = xMin+(ix2/cw)*(xMax-xMin);
           var yv2 = yMin+(iy2/ch)*(yMax-yMin);
           var fv2 = f(xv2,yv2);
@@ -248,11 +254,12 @@
           var r,g,b;
           if(t<0.5){var s=t*2;r=Math.floor(30+s*50);g=Math.floor(50+s*130);b=Math.floor(180-s*40);}
           else{var s2=(t-0.5)*2;r=Math.floor(80+s2*175);g=Math.floor(180-s2*140);b=Math.floor(140-s2*100);}
-          var idx = (iy2*Math.ceil(cw)+ix2)*4;
+          var idx = (iy2*fillW+ix2)*4;
           imgData.data[idx]=r; imgData.data[idx+1]=g; imgData.data[idx+2]=b; imgData.data[idx+3]=180;
         }
       }
-      cCtx.putImageData(imgData, pad, pad);
+      tempCtx.putImageData(imgData, 0, 0);
+      cCtx.drawImage(tempCanvas, pad, pad, cw, ch);
     }
 
     // Contour lines (marching squares simplified)

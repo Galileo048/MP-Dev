@@ -29,6 +29,17 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body>
+    <!-- ========== 全屏物理符号背景 ========== -->
+    <canvas id="physicsBgCanvas" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+    "></canvas>
+
     <!-- ========== Navigation ========== -->
     <nav class="navbar-custom" id="mainNav" role="navigation" aria-label="主导航">
         <!-- Brand -->
@@ -173,12 +184,6 @@
                 <!-- 搜索建议下拉 -->
                 <div id="navSearchSuggestions" class="nav-search-suggestions"></div>
             </div>
-            <!-- 主题切换按钮 -->
-            <button id="themeToggle" onclick="toggleTheme()"
-                    title="切换主题"
-                    style="display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.05); border:none; color:var(--text-secondary); cursor:pointer; font-size:1.1rem; transition:all 0.2s;">
-                <span id="themeIcon">🌙</span>
-            </button>
             {% if current_user.is_authenticated %}
                 <div class="nav-user">
                     <div class="nav-user-avatar">
@@ -239,12 +244,6 @@
             }, { passive: true });
         }
 
-        // 主题初始化：从 localStorage 读取
-        var savedTheme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        var icon = document.getElementById('themeIcon');
-        if (icon) icon.textContent = savedTheme === 'light' ? '☀️' : '🌙';
-
         // Ctrl+K 快捷键聚焦搜索框
         document.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
@@ -257,16 +256,6 @@
             }
         });
     })();
-
-    // 主题切换
-    function toggleTheme() {
-        var html = document.documentElement;
-        var current = html.getAttribute('data-theme');
-        var next = current === 'light' ? 'dark' : 'light';
-        html.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
-        document.getElementById('themeIcon').textContent = next === 'light' ? '☀️' : '🌙';
-    }
 
     // 导航栏搜索建议
     (function() {
@@ -418,5 +407,149 @@
     </script>
 
     {% block extra_scripts %}{% endblock %}
+
+    <!-- ========== 全屏物理符号悬浮动画 ========== -->
+    <script>
+    (function() {
+        const canvas = document.getElementById('physicsBgCanvas');
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        // 物理数学符号和公式
+        const symbols = [
+            'F', 'v', 'a', 'm', 'E', 'B', 'ω', 'θ', 'λ', 'μ', 'ε', 'σ', 'τ', 'φ', 'ψ',
+            '∫', '∑', '∂', '∇', '∞', 'π', '√', 'Δ', '±', '≈', '≠',
+            'F=ma', 'E=mc²', 'v=ωr', 'PV=nRT', 'λ=h/p', 'E=hν',
+            'F=kx', 'T=2π√(L/g)', 'F=qvB', 'W=Fs',
+            'α', 'β', 'γ', 'δ', 'φ', 'ψ',
+            'dx', 'dt', 'Σ', 'log', 'sin', 'cos',
+        ];
+
+        // 渐变色系
+        const colors = [
+            'rgba(0, 212, 255, 0.15)',   // 青色
+            'rgba(0, 255, 136, 0.12)',   // 绿色
+            'rgba(168, 85, 247, 0.12)',  // 紫色
+            'rgba(244, 114, 182, 0.10)', // 粉色
+            'rgba(251, 191, 36, 0.10)',  // 金色
+            'rgba(56, 189, 248, 0.12)',  // 天蓝
+        ];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createParticles() {
+            particles = [];
+            // 符号粒子
+            const symbolCount = Math.floor((canvas.width * canvas.height) / 60000);
+            for (let i = 0; i < symbolCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.2,
+                    vy: (Math.random() - 0.5) * 0.2,
+                    text: symbols[Math.floor(Math.random() * symbols.length)],
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 16 + 8,
+                    rotation: Math.random() * 0.4 - 0.2,
+                    type: 'symbol'
+                });
+            }
+
+            // 小粒子点缀
+            const dotCount = Math.floor((canvas.width * canvas.height) / 30000);
+            for (let i = 0; i < dotCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    radius: Math.random() * 1.5 + 0.5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    type: 'dot'
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制连线
+            const syms = particles.filter(p => p.type === 'symbol');
+            for (let i = 0; i < syms.length; i++) {
+                for (let j = i + 1; j < syms.length; j++) {
+                    const dx = syms[i].x - syms[j].x;
+                    const dy = syms[i].y - syms[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 200) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 212, 255, ${0.03 * (1 - dist / 200)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(syms[i].x, syms[i].y);
+                        ctx.lineTo(syms[j].x, syms[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // 绘制粒子
+            particles.forEach(p => {
+                ctx.save();
+                if (p.type === 'symbol') {
+                    ctx.globalAlpha = 1;
+                    ctx.font = `${p.size}px "Courier New", monospace`;
+                    ctx.fillStyle = p.color;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillText(p.text, 0, 0);
+                } else {
+                    ctx.globalAlpha = 1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // 更新位置
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < -50) p.x = canvas.width + 50;
+                if (p.x > canvas.width + 50) p.x = -50;
+                if (p.y < -50) p.y = canvas.height + 50;
+                if (p.y > canvas.height + 50) p.y = -50;
+                if (p.type === 'symbol') {
+                    p.rotation += (Math.random() - 0.5) * 0.001;
+                }
+            });
+
+            animationId = requestAnimationFrame(drawParticles);
+        }
+
+        resize();
+        createParticles();
+        drawParticles();
+
+        window.addEventListener('resize', () => {
+            resize();
+            createParticles();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                cancelAnimationFrame(animationId);
+            } else {
+                drawParticles();
+            }
+        });
+    })();
+    </script>
 </body>
 </html>

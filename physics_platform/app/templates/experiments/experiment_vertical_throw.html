@@ -219,21 +219,50 @@
   }
 
   // ===== 坐标系参数 =====
-  var ppm = 3; // pixels per meter
+  var ppm = 3; // pixels per meter (逻辑像素)
   var axisOriginX = 60, axisOriginY = 0;
+  var ppmMin = 0.1, ppmMax = 20; // ppm 范围限制
 
+  // 计算初始缩放（基于最大高度）
   function calcScale() {
-    var w = simCanvas.width, h = simCanvas.height;
+    var dpr = window.devicePixelRatio || 1;
+    var w = simCanvas.width / dpr, h = simCanvas.height / dpr;
     if (w < 100 || h < 100) { ppm = 1; axisOriginX = 60; axisOriginY = h - 50; return; }
     var maxH = getMaxHeight();
-    ppm = Math.max(Math.min((h - 100) / (maxH * 1.2), 20), 0.2);
+    ppm = Math.max(Math.min((h - 100) / (maxH * 1.2), ppmMax), ppmMin);
     axisOriginX = 60;
     axisOriginY = h - 50;
   }
 
-  function toScreenH物理高(h物理) {
-    // h物理 是物理高度（向上为正），转换为屏幕坐标（向下为正）
-    return axisOriginY - h物理 * ppm;
+  // 动态缩放：根据当前小球位置和最高点调整 ppm，确保不飞出画布
+  function dynamicScale(currentH) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = simCanvas.width / dpr, h = simCanvas.height / dpr;
+    if (w < 100 || h < 100) return;
+
+    var maxH = getMaxHeight();
+    var topMargin = 60;  // 顶部留白
+    var bottomMargin = 50; // 底部留白
+    var usableH = h - topMargin - bottomMargin;
+
+    // 需要显示的最大高度 = max(最高点, 当前高度) * 1.15（留 15% 余量）
+    var displayH = Math.max(maxH, Math.abs(currentH)) * 1.15;
+    displayH = Math.max(displayH, 5); // 最小显示 5m
+
+    // 计算合适的 ppm
+    var newPpm = usableH / displayH;
+    newPpm = Math.max(Math.min(newPpm, ppmMax), ppmMin);
+
+    // 平滑过渡（避免缩放跳动）
+    ppm = ppm + (newPpm - ppm) * 0.15;
+
+    axisOriginX = 60;
+    axisOriginY = h - bottomMargin;
+  }
+
+  function toScreenY(hPhysics) {
+    // hPhysics 是物理高度（向上为正），转换为屏幕坐标（向下为正）
+    return axisOriginY - hPhysics * ppm;
   }
 
   // ===== 绘制箭头 =====
@@ -255,7 +284,12 @@
 
   // ===== 绘制主场景 =====
   function drawSim() {
-    var W = simCanvas.width, H = simCanvas.height, ctx = simCtx;
+    var dpr = window.devicePixelRatio || 1;
+    var W = simCanvas.width / dpr, H = simCanvas.height / dpr, ctx = simCtx;
+
+    // 动态缩放：根据当前高度调整视野
+    dynamicScale(S.h);
+
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#0f0f1a'; ctx.fillRect(0, 0, W, H);
 
@@ -284,14 +318,14 @@
     var hStep = getHGridStep(maxH);
     ctx.fillStyle = '#555570'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
     for (var hm = hStep; hm <= maxH * 1.1; hm += hStep) {
-      var sy = toScreenH物理高(hm);
+      var sy = toScreenY(hm);
       if (sy < 25 || sy > axisY - 5) continue;
       ctx.beginPath(); ctx.moveTo(axisOriginX - 3, sy); ctx.lineTo(axisOriginX + 3, sy); ctx.stroke();
       ctx.fillText(hm.toFixed(0), axisOriginX - 8, sy + 3);
     }
 
     // 最高点虚线
-    var maxHSy = toScreenH物理高(maxH);
+    var maxHSy = toScreenY(maxH);
     ctx.strokeStyle = '#ffd93d33'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(axisOriginX - 10, maxHSy); ctx.lineTo(W - 20, maxHSy); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#ffd93d88'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
@@ -299,7 +333,7 @@
 
     // 物体位置高度线
     var hPhys = Math.max(S.h, 0);
-    var ballY = toScreenH物理高(hPhys);
+    var ballY = toScreenY(hPhys);
     var ballX = axisOriginX + 40;
 
     // 轨迹（半透明竖直轨迹线）
@@ -307,7 +341,7 @@
       ctx.strokeStyle = '#ffd93d33'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
       ctx.beginPath();
       S.history.forEach(function(h, i) {
-        var sy = toScreenH物理高(Math.max(h.h, 0));
+        var sy = toScreenY(Math.max(h.h, 0));
         if (i === 0) ctx.moveTo(ballX, sy);
         else ctx.lineTo(ballX, sy);
       });

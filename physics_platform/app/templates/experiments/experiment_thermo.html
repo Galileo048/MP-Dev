@@ -66,7 +66,7 @@
       <div class="exp-panel-section">
         <h3>⚙️ 参数设置</h3>
         <div class="exp-slider-group">
-          <div class="exp-slider-header"><span class="exp-slider-label">温度 T</span><span class="exp-slider-value" id="valT">300 K</span></div>
+          <div class="exp-slider-header"><span class="exp-slider-label">温度 T</span><span class="exp-slider-value" id="valT">300.0 K</span></div>
           <input type="range" id="sliderT" min="100" max="1000" step="5" value="300">
         </div>
         <div class="exp-slider-group">
@@ -114,7 +114,7 @@
         <div class="exp-data-grid">
           <div class="exp-data-item"><div class="label">压强 p</div><div class="value c-press" id="dataP">498.8 <span class="unit">kPa</span></div></div>
           <div class="exp-data-item"><div class="label">体积 V</div><div class="value c-vol" id="dataV2">5.00 <span class="unit">L</span></div></div>
-          <div class="exp-data-item"><div class="label">温度 T</div><div class="value c-temp" id="dataT2">300 <span class="unit">K</span></div></div>
+          <div class="exp-data-item"><div class="label">温度 T</div><div class="value c-temp" id="dataT2">300.0 <span class="unit">K</span></div></div>
           <div class="exp-data-item"><div class="label">物质的量 n</div><div class="value c-mol" id="dataN">1.00 <span class="unit">mol</span></div></div>
           <div class="exp-data-item"><div class="label">pV乘积</div><div class="value c-accent" id="dataPV">2494 <span class="unit">J</span></div></div>
           <div class="exp-data-item"><div class="label">平均动能</div><div class="value c-energy" id="dataKE">6.21 <span class="unit">×10⁻²¹ J</span></div></div>
@@ -171,7 +171,7 @@
     return CFG.n*R*CFG.T/(CFG.V*1e-3);
   }
 
-  function canvas=document.getElementById('simCanvas'),ctx=canvas.getContext('2d');
+  var canvas=document.getElementById('simCanvas'),ctx=canvas.getContext('2d');
 
   function resizeAll(){
     var dpr=window.devicePixelRatio||1;
@@ -261,7 +261,7 @@
       var tempX=W*0.72,tempY=H*0.55;
       var tempColor=CFG.T<300?'#58C4DD':CFG.T<600?'#ffd93d':'#e94560';
       ctx.fillStyle=tempColor;ctx.font='bold 18px sans-serif';ctx.textAlign='center';
-      ctx.fillText(CFG.T.toFixed(0)+' K',tempX,tempY);
+      ctx.fillText(CFG.T.toFixed(1)+' K',tempX,tempY);
       ctx.fillStyle='#8888a0';ctx.font='10px sans-serif';
       ctx.fillText('温度',tempX,tempY+16);
       var celsius=CFG.T-273.15;
@@ -342,7 +342,7 @@
     var p=pressure();
     document.getElementById('dataP').innerHTML=(p/1000).toFixed(1)+' <span class="unit">kPa</span>';
     document.getElementById('dataV2').innerHTML=CFG.V.toFixed(1)+' <span class="unit">L</span>';
-    document.getElementById('dataT2').innerHTML=CFG.T+' <span class="unit">K</span>';
+    document.getElementById('dataT2').innerHTML=CFG.T.toFixed(1)+' <span class="unit">K</span>';
     document.getElementById('dataN').innerHTML=CFG.n.toFixed(1)+' <span class="unit">mol</span>';
     document.getElementById('dataPV').innerHTML=(p*CFG.V*1e-3).toFixed(0)+' <span class="unit">J</span>';
     var kB=1.38e-23;
@@ -382,7 +382,7 @@
     }
 
     document.getElementById('sliderT').value=CFG.T;
-    document.getElementById('valT').textContent=CFG.T.toFixed(0)+' K';
+    document.getElementById('valT').textContent=CFG.T.toFixed(1)+' K';
     document.getElementById('sliderV').value=CFG.V;
     document.getElementById('valV').textContent=CFG.V.toFixed(1)+' L';
 
@@ -422,7 +422,17 @@
       document.querySelectorAll('.exp-toggle-btn[data-process]').forEach(function(x){x.classList.remove('active');});
       btn.classList.add('active');
       CFG.process=btn.dataset.process;
-      reset();
+      // 重置并自动开始播放
+      S.playing=false;
+      S.t=0;S.history=[];lastHistT=0;lastTime=0;processPhase=0;
+      initMolecules();
+      if(animId)cancelAnimationFrame(animId);
+      // 自动开始播放
+      S.playing=true;
+      document.getElementById('btnPlay').textContent='⏸ 暂停';
+      lastTime=0;
+      animId=requestAnimationFrame(animate);
+      drawSim();updateData();
     });
   });
   document.querySelectorAll('.exp-toggle-btn[data-toggle]').forEach(function(btn){

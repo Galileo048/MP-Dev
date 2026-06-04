@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block title %}简谐运动相图 — Kinetic M&P{% endblock %}
+{% block extra_head %}
+<style>
+  .exp-layout{display:flex;gap:0;height:calc(100vh - 120px);min-height:500px}
+  .exp-sim-area{flex:1;display:flex;flex-direction:column;min-width:0}
+  .exp-canvas-wrap{flex:1;position:relative;background:var(--bg,#0f0f1a);min-height:300px}
+  .exp-canvas-wrap canvas{display:block;width:100%;height:100%}
+  .exp-side-panel{width:300px;min-width:260px;background:var(--panel,#161625);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+  .exp-panel-section{padding:12px 14px;border-bottom:1px solid var(--border)}
+  .exp-panel-section h3{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .exp-slider-group{margin-bottom:8px}
+  .exp-slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+  .exp-slider-label{font-size:12px;color:var(--text-primary)}
+  .exp-slider-value{font-size:12px;font-weight:700;color:var(--cyan);min-width:65px;text-align:right}
+  input[type="range"]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:var(--border);outline:none;cursor:pointer}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent,#e94560);cursor:pointer}
+  .exp-btn-row{display:flex;gap:6px;margin-bottom:6px}
+  .exp-btn{flex:1;padding:8px 0;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+  .exp-btn-play{background:var(--accent,#e94560);color:#fff}
+  .exp-btn-reset{background:var(--border);color:var(--text-primary)}
+  .exp-data-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .exp-data-item{background:rgba(255,255,255,0.03);border-radius:6px;padding:6px 8px;border:1px solid var(--border)}
+  .exp-data-item .label{font-size:10px;color:var(--text-muted);margin-bottom:1px}
+  .exp-data-item .value{font-size:14px;font-weight:700}
+  .exp-data-item .unit{font-size:10px;color:var(--text-muted);font-weight:400}
+  .c-disp{color:#4ecdc4}.c-vel{color:#ffd93d}.c-energy{color:#a855f7}
+  @media(max-width:900px){.exp-layout{flex-direction:column;height:auto}.exp-side-panel{width:100%;border-left:none;border-top:1px solid var(--border)}.exp-canvas-wrap{height:50vh;min-height:250px}}
+</style>
+{% endblock %}
+{% block content %}
+<div style="padding:0;background:var(--bg,#0f0f1a);">
+  <div style="text-align:center;padding:10px 20px;background:linear-gradient(135deg,#1a1a30,#0f0f1a);border-bottom:1px solid var(--border);">
+    <div style="font-size:18px;font-weight:700;color:var(--amber);">🌀 简谐运动相图</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Phase Space — x = A·cos(ωt+φ), v = -Aω·sin(ωt+φ)</div>
+  </div>
+  <div style="padding:6px 20px;background:#0f0f1a;border-bottom:1px solid var(--border);">
+    <a href="/experiments" style="color:var(--cyan);text-decoration:none;font-size:13px;">← 返回实验列表</a>
+  </div>
+  <div class="exp-layout">
+    <div class="exp-sim-area">
+      <div class="exp-canvas-wrap"><canvas id="simCanvas"></canvas></div>
+    </div>
+    <div class="exp-side-panel">
+      <div class="exp-panel-section">
+        <h3>⚙️ 参数设置</h3>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">振幅 A</span>
+            <span class="exp-slider-value" id="valA">2.0 m</span>
+          </div>
+          <input type="range" id="sliderA" min="0.5" max="5" step="0.1" value="2">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">角频率 ω</span>
+            <span class="exp-slider-value" id="valOmega">2.0 rad/s</span>
+          </div>
+          <input type="range" id="sliderOmega" min="0.5" max="8" step="0.1" value="2">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">初相位 φ</span>
+            <span class="exp-slider-value" id="valPhi">0.0 rad</span>
+          </div>
+          <input type="range" id="sliderPhi" min="-3.14" max="3.14" step="0.1" value="0">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">阻尼系数</span>
+            <span class="exp-slider-value" id="valDamp">0.00</span>
+          </div>
+          <input type="range" id="sliderDamp" min="0" max="0.5" step="0.01" value="0">
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>▶️ 控制</h3>
+        <div class="exp-btn-row">
+          <button class="exp-btn exp-btn-play" id="btnPlay">▶ 播放</button>
+          <button class="exp-btn exp-btn-reset" id="btnReset">↺ 重置</button>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📊 实时数据</h3>
+        <div class="exp-data-grid">
+          <div class="exp-data-item">
+            <div class="label">位移 x</div>
+            <div class="value c-disp" id="dataX">2.00 <span class="unit">m</span></div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">速度 v</div>
+            <div class="value c-vel" id="dataV">0.00 <span class="unit">m/s</span></div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">周期 T</div>
+            <div class="value c-energy" id="dataT">3.14 <span class="unit">s</span></div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">频率 f</div>
+            <div class="value c-energy" id="dataF">0.32 <span class="unit">Hz</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📖 知识点</h3>
+        <div style="font-size:0.82rem;color:var(--text-primary);line-height:1.7;">
+          相图（Phase Space）用位移-速度坐标描述系统状态。无阻尼时轨迹为椭圆；有阻尼时轨迹向内螺旋；阻尼越大，螺旋越快收敛到原点。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var CFG = { A: 2, omega: 2, phi: 0, damp: 0 };
+  var S = { t: 0, x: 2, v: 0, playing: false, trail: [] };
+
+  var canvas = document.getElementById('simCanvas');
+  var ctx = canvas.getContext('2d');
+
+  function getX(t) {
+    var amp = CFG.A * Math.exp(-CFG.damp * t);
+    return amp * Math.cos(CFG.omega * t + CFG.phi);
+  }
+
+  function getV(t) {
+    var amp = CFG.A * Math.exp(-CFG.damp * t);
+    var dxdt = -CFG.omega * Math.sin(CFG.omega * t + CFG.phi);
+    var dampTerm = -CFG.damp * Math.cos(CFG.omega * t + CFG.phi);
+    return amp * (dxdt + dampTerm);
+  }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.width / dpr, H = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f0f1a';
+    ctx.fillRect(0, 0, W, H);
+
+    // 左半部分：弹簧振子动画
+    var leftW = W * 0.35;
+    var groundY = H * 0.5;
+    var wallX = 40;
+    var springEndX = wallX + 100 + S.x * 40;
+
+    // 墙
+    ctx.fillStyle = '#333';
+    ctx.fillRect(wallX - 10, groundY - 60, 10, 120);
+
+    // 弹簧
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    var springLen = springEndX - wallX;
+    var coils = 12;
+    var coilW = springLen / coils;
+    ctx.moveTo(wallX, groundY);
+    for (var i = 0; i < coils; i++) {
+      var x1 = wallX + coilW * (i + 0.25);
+      var x2 = wallX + coilW * (i + 0.75);
+      ctx.lineTo(x1, groundY - 15);
+      ctx.lineTo(x2, groundY + 15);
+    }
+    ctx.lineTo(springEndX, groundY);
+    ctx.stroke();
+
+    // 小球
+    var ballR = 15;
+    var glow = ctx.createRadialGradient(springEndX, groundY, 0, springEndX, groundY, ballR * 2);
+    glow.addColorStop(0, 'rgba(78,205,196,0.4)');
+    glow.addColorStop(1, 'rgba(78,205,196,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(springEndX, groundY, ballR * 2, 0, Math.PI * 2); ctx.fill();
+
+    var ballGrad = ctx.createRadialGradient(springEndX - 3, groundY - 3, 1, springEndX, groundY, ballR);
+    ballGrad.addColorStop(0, '#fff');
+    ballGrad.addColorStop(1, '#4ecdc4');
+    ctx.fillStyle = ballGrad;
+    ctx.beginPath(); ctx.arc(springEndX, groundY, ballR, 0, Math.PI * 2); ctx.fill();
+
+    // 右半部分：相图
+    var phaseX = W * 0.55;
+    var phaseW = W * 0.4;
+    var phaseH = H * 0.8;
+    var phaseY = H * 0.1;
+    var centerX = phaseX + phaseW / 2;
+    var centerY = phaseY + phaseH / 2;
+
+    // 相图背景
+    ctx.fillStyle = '#12121f';
+    ctx.fillRect(phaseX, phaseY, phaseW, phaseH);
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(phaseX, phaseY, phaseW, phaseH);
+
+    // 坐标轴
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(phaseX, centerY); ctx.lineTo(phaseX + phaseW, centerY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(centerX, phaseY); ctx.lineTo(centerX, phaseY + phaseH); ctx.stroke();
+
+    // 标签
+    ctx.fillStyle = '#888';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('位移 x', centerX, phaseY + phaseH + 18);
+    ctx.save();
+    ctx.translate(phaseX - 15, centerY);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('速度 v', 0, 0);
+    ctx.restore();
+
+    // 相图轨迹
+    var scale = Math.min(phaseW, phaseH) / (CFG.A * 2.5);
+    if (S.trail.length > 1) {
+      ctx.strokeStyle = '#4ecdc4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      S.trail.forEach(function(p, i) {
+        var px = centerX + p.x * scale;
+        var py = centerY - p.v * scale;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+
+    // 当前点
+    var px = centerX + S.x * scale;
+    var py = centerY - S.v * scale;
+    ctx.fillStyle = '#ffd93d';
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 相图标题
+    ctx.fillStyle = '#aaa';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('相图 (Phase Space)', centerX, phaseY - 10);
+  }
+
+  function updateData() {
+    var T = 2 * Math.PI / CFG.omega;
+    var f = 1 / T;
+    document.getElementById('dataX').innerHTML = S.x.toFixed(2) + ' <span class="unit">m</span>';
+    document.getElementById('dataV').innerHTML = S.v.toFixed(2) + ' <span class="unit">m/s</span>';
+    document.getElementById('dataT').innerHTML = T.toFixed(2) + ' <span class="unit">s</span>';
+    document.getElementById('dataF').innerHTML = f.toFixed(2) + ' <span class="unit">Hz</span>';
+  }
+
+  var lastTime = 0, animId = null;
+  function animate(timestamp) {
+    if (!S.playing) return;
+    if (!lastTime) lastTime = timestamp;
+    var dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    S.t += dt;
+    S.x = getX(S.t);
+    S.v = getV(S.t);
+
+    S.trail.push({ x: S.x, v: S.v });
+    if (S.trail.length > 2000) S.trail.shift();
+
+    draw();
+    updateData();
+    if (S.playing) animId = requestAnimationFrame(animate);
+  }
+
+  function reset() {
+    S.playing = false;
+    S.t = 0;
+    S.x = CFG.A * Math.cos(CFG.phi);
+    S.v = -CFG.A * CFG.omega * Math.sin(CFG.phi);
+    S.trail = [{ x: S.x, v: S.v }];
+    lastTime = 0;
+    if (animId) cancelAnimationFrame(animId);
+    document.getElementById('btnPlay').textContent = '▶ 播放';
+    draw();
+    updateData();
+  }
+
+  document.getElementById('btnPlay').addEventListener('click', function() {
+    S.playing = !S.playing;
+    document.getElementById('btnPlay').textContent = S.playing ? '⏸ 暂停' : '▶ 播放';
+    if (S.playing) { lastTime = 0; animId = requestAnimationFrame(animate); }
+  });
+
+  document.getElementById('btnReset').addEventListener('click', reset);
+
+  document.getElementById('sliderA').addEventListener('input', function() {
+    CFG.A = parseFloat(this.value);
+    document.getElementById('valA').textContent = CFG.A.toFixed(1) + ' m';
+    reset();
+  });
+  document.getElementById('sliderOmega').addEventListener('input', function() {
+    CFG.omega = parseFloat(this.value);
+    document.getElementById('valOmega').textContent = CFG.omega.toFixed(1) + ' rad/s';
+    reset();
+  });
+  document.getElementById('sliderPhi').addEventListener('input', function() {
+    CFG.phi = parseFloat(this.value);
+    document.getElementById('valPhi').textContent = CFG.phi.toFixed(1) + ' rad';
+    reset();
+  });
+  document.getElementById('sliderDamp').addEventListener('input', function() {
+    CFG.damp = parseFloat(this.value);
+    document.getElementById('valDamp').textContent = CFG.damp.toFixed(2);
+    reset();
+  });
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  resize();
+  updateData();
+})();
+</script>
+{% endblock %}

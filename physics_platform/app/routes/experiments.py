@@ -762,6 +762,72 @@ EXPERIMENTS = [
         'tags': ['数列', 'Canvas'],
         'params': '首项a₁、公比q、项数n',
     },
+    # ============================================================
+    # 新增实验
+    # ============================================================
+    {
+        'id': 'momentum',
+        'title': '动量守恒实验',
+        'description': '两球碰撞，验证动量守恒定律',
+        'category': '物理',
+        'level': '高中',
+        'tags': ['力学', 'Canvas'],
+        'params': '质量m₁/m₂、速度v₁/v₂、碰撞类型',
+    },
+    {
+        'id': 'phase',
+        'title': '简谐运动相图',
+        'description': '位移-速度相空间轨迹，观察阻尼效应',
+        'category': '物理',
+        'level': '高中',
+        'tags': ['振动', 'Canvas'],
+        'params': '振幅A、角频率ω、初相位φ、阻尼系数',
+    },
+    {
+        'id': 'rc_charge',
+        'title': '电容器充放电',
+        'description': 'RC电路充放电过程，时间常数τ=RC',
+        'category': '物理',
+        'level': '高中',
+        'tags': ['电学', 'Canvas'],
+        'params': '电源电压V₀、电阻R、电容C',
+    },
+    {
+        'id': 'refraction_new',
+        'title': '光的折射定律',
+        'description': 'Snell定律，全反射临界角，钻石闪耀原理',
+        'category': '物理',
+        'level': '高中',
+        'tags': ['光学', 'Canvas'],
+        'params': '入射角θ₁、折射率n₁/n₂',
+    },
+    {
+        'id': 'doppler',
+        'title': '多普勒效应',
+        'description': '波源运动时频率变化，救护车警笛变调',
+        'category': '物理',
+        'level': '高中',
+        'tags': ['波动', 'Canvas'],
+        'params': '波源频率f₀、波源速度vₛ、声速v',
+    },
+    {
+        'id': 'orbit',
+        'title': '开普勒轨道',
+        'description': '椭圆轨道，面积速度恒定，近日点快远日点慢',
+        'category': '物理',
+        'level': '高中',
+        'tags': ['天体', 'Canvas'],
+        'params': '离心率e、半长轴a',
+    },
+    {
+        'id': 'fourier_transform',
+        'title': '傅里叶变换可视化',
+        'description': '时域信号分解为频域，正弦波叠加成方波',
+        'category': '数学',
+        'level': '大学',
+        'tags': ['信号处理', 'Canvas'],
+        'params': '谐波分量振幅',
+    },
 ]
 
 

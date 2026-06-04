@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+{% block title %}动量守恒实验 — Kinetic M&P{% endblock %}
+{% block extra_head %}
+<style>
+  .exp-layout{display:flex;gap:0;height:calc(100vh - 120px);min-height:500px}
+  .exp-sim-area{flex:1;display:flex;flex-direction:column;min-width:0}
+  .exp-canvas-wrap{flex:1;position:relative;background:var(--bg,#0f0f1a);min-height:300px}
+  .exp-canvas-wrap canvas{display:block;width:100%;height:100%}
+  .exp-side-panel{width:300px;min-width:260px;background:var(--panel,#161625);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+  .exp-panel-section{padding:12px 14px;border-bottom:1px solid var(--border)}
+  .exp-panel-section h3{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .exp-slider-group{margin-bottom:8px}
+  .exp-slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+  .exp-slider-label{font-size:12px;color:var(--text-primary)}
+  .exp-slider-value{font-size:12px;font-weight:700;color:var(--cyan);min-width:65px;text-align:right}
+  input[type="range"]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:var(--border);outline:none;cursor:pointer}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent,#e94560);cursor:pointer}
+  .exp-btn-row{display:flex;gap:6px;margin-bottom:6px}
+  .exp-btn{flex:1;padding:8px 0;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+  .exp-btn-play{background:var(--accent,#e94560);color:#fff}
+  .exp-btn-reset{background:var(--border);color:var(--text-primary)}
+  .exp-data-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .exp-data-item{background:rgba(255,255,255,0.03);border-radius:6px;padding:6px 8px;border:1px solid var(--border)}
+  .exp-data-item .label{font-size:10px;color:var(--text-muted);margin-bottom:1px}
+  .exp-data-item .value{font-size:14px;font-weight:700}
+  .exp-data-item .unit{font-size:10px;color:var(--text-muted);font-weight:400}
+  .c-ball1{color:#4ecdc4}.c-ball2{color:#ff6b6b}.c-total{color:#ffd93d}
+  .exp-formula-box{background:rgba(255,255,255,0.02);border-radius:6px;padding:8px 10px;border:1px solid var(--border);font-size:12px;line-height:1.8}
+  @media(max-width:900px){.exp-layout{flex-direction:column;height:auto}.exp-side-panel{width:100%;border-left:none;border-top:1px solid var(--border)}.exp-canvas-wrap{height:50vh;min-height:250px}}
+</style>
+{% endblock %}
+{% block content %}
+<div style="padding:0;background:var(--bg,#0f0f1a);">
+  <div style="text-align:center;padding:10px 20px;background:linear-gradient(135deg,#1a1a30,#0f0f1a);border-bottom:1px solid var(--border);">
+    <div style="font-size:18px;font-weight:700;color:var(--amber);">💥 动量守恒实验</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Momentum Conservation — m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'</div>
+  </div>
+  <div style="padding:6px 20px;background:#0f0f1a;border-bottom:1px solid var(--border);">
+    <a href="/experiments" style="color:var(--cyan);text-decoration:none;font-size:13px;">← 返回实验列表</a>
+  </div>
+  <div class="exp-layout">
+    <div class="exp-sim-area">
+      <div class="exp-canvas-wrap"><canvas id="simCanvas"></canvas></div>
+    </div>
+    <div class="exp-side-panel">
+      <div class="exp-panel-section">
+        <h3>⚙️ 小球1 (青色)</h3>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">质量 m₁</span>
+            <span class="exp-slider-value" id="valM1">2.0 kg</span>
+          </div>
+          <input type="range" id="sliderM1" min="0.5" max="10" step="0.1" value="2">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">速度 v₁</span>
+            <span class="exp-slider-value" id="valV1">3.0 m/s</span>
+          </div>
+          <input type="range" id="sliderV1" min="-10" max="10" step="0.1" value="3">
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>⚙️ 小球2 (红色)</h3>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">质量 m₂</span>
+            <span class="exp-slider-value" id="valM2">3.0 kg</span>
+          </div>
+          <input type="range" id="sliderM2" min="0.5" max="10" step="0.1" value="3">
+        </div>
+        <div class="exp-slider-group">
+          <div class="exp-slider-header">
+            <span class="exp-slider-label">速度 v₂</span>
+            <span class="exp-slider-value" id="valV2">-2.0 m/s</span>
+          </div>
+          <input type="range" id="sliderV2" min="-10" max="10" step="0.1" value="-2">
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>⚙️ 碰撞类型</h3>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="exp-btn exp-btn-play" id="btnElastic" style="flex:1;font-size:11px;">弹性碰撞</button>
+          <button class="exp-btn exp-btn-reset" id="btnInelastic" style="flex:1;font-size:11px;">完全非弹性</button>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>▶️ 控制</h3>
+        <div class="exp-btn-row">
+          <button class="exp-btn exp-btn-play" id="btnPlay">▶ 播放</button>
+          <button class="exp-btn exp-btn-reset" id="btnReset">↺ 重置</button>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📊 实时数据</h3>
+        <div class="exp-data-grid">
+          <div class="exp-data-item">
+            <div class="label">动量 p₁</div>
+            <div class="value c-ball1" id="dataP1">6.0 <span class="unit">kg·m/s</span></div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">动量 p₂</div>
+            <div class="value c-ball2" id="dataP2">-6.0 <span class="unit">kg·m/s</span></div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">总动量</div>
+            <div class="value c-total" id="dataPTotal">0.0 <span class="unit">kg·m/s</span></div>
+          </div>
+          <div class="exp-data-item">
+            <div class="label">总动能</div>
+            <div class="value c-total" id="dataEKTotal">15.0 <span class="unit">J</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📐 公式验证</h3>
+        <div class="exp-formula-box">
+          <div>m₁v₁ + m₂v₂ = <span id="fmPBefore" style="color:var(--cyan)">0.0</span></div>
+          <div>m₁v₁' + m₂v₂' = <span id="fmPAfter" style="color:var(--green)">0.0</span></div>
+          <div style="margin-top:4px;color:var(--green)" id="fmVerify">✓ 动量守恒</div>
+        </div>
+      </div>
+      <div class="exp-panel-section">
+        <h3>📖 知识点</h3>
+        <div style="font-size:0.82rem;color:var(--text-primary);line-height:1.7;">
+          动量守恒定律：系统不受外力或合外力为零时，总动量保持不变。弹性碰撞同时满足动能守恒；完全非弹性碰撞后两球粘在一起。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // 配置
+  var CFG = { m1: 2, v1: 3, m2: 3, v2: -2, elastic: true };
+  // 状态
+  var S = { t: 0, x1: 200, x2: 600, v1: 3, v2: -2, playing: false, collided: false, history: [] };
+
+  var canvas = document.getElementById('simCanvas');
+  var ctx = canvas.getContext('2d');
+
+  // 计算碰撞后的速度
+  function calcCollision() {
+    var m1 = CFG.m1, m2 = CFG.m2, v1 = CFG.v1, v2 = CFG.v2;
+    var v1f, v2f;
+    if (CFG.elastic) {
+      // 弹性碰撞公式
+      v1f = ((m1 - m2) * v1 + 2 * m2 * v2) / (m1 + m2);
+      v2f = ((m2 - m1) * v2 + 2 * m1 * v1) / (m1 + m2);
+    } else {
+      // 完全非弹性碰撞
+      v1f = v2f = (m1 * v1 + m2 * v2) / (m1 + m2);
+    }
+    return { v1: v1f, v2: v2f };
+  }
+
+  // 绘制小球
+  function drawBall(x, y, r, color, label, vel) {
+    // 发光
+    var glow = ctx.createRadialGradient(x, y, 0, x, y, r * 2);
+    glow.addColorStop(0, color + '66');
+    glow.addColorStop(1, color + '00');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, r * 2, 0, Math.PI * 2); ctx.fill();
+
+    // 小球
+    var grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
+    grad.addColorStop(0, '#fff');
+    grad.addColorStop(1, color);
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 标签
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + 4);
+
+    // 速度箭头
+    if (Math.abs(vel) > 0.1) {
+      var arrowLen = vel * 15;
+      var arrowColor = vel > 0 ? '#4ecdc4' : '#ff6b6b';
+      ctx.strokeStyle = arrowColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r - 10);
+      ctx.lineTo(x + arrowLen, y - r - 10);
+      ctx.stroke();
+      // 箭头
+      var dir = vel > 0 ? 1 : -1;
+      ctx.fillStyle = arrowColor;
+      ctx.beginPath();
+      ctx.moveTo(x + arrowLen, y - r - 10);
+      ctx.lineTo(x + arrowLen - dir * 8, y - r - 15);
+      ctx.lineTo(x + arrowLen - dir * 8, y - r - 5);
+      ctx.closePath();
+      ctx.fill();
+      // 速度值
+      ctx.fillStyle = arrowColor;
+      ctx.font = '11px sans-serif';
+      ctx.fillText('v=' + vel.toFixed(1), x + arrowLen / 2, y - r - 18);
+    }
+  }
+
+  // 绘制场景
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.width / dpr, H = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f0f1a';
+    ctx.fillRect(0, 0, W, H);
+
+    // 地面
+    var groundY = H * 0.7;
+    ctx.fillStyle = '#1a2a1a';
+    ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.strokeStyle = '#2ecc7155';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+
+    // 小球半径（根据质量）
+    var r1 = Math.sqrt(CFG.m1) * 12 + 10;
+    var r2 = Math.sqrt(CFG.m2) * 12 + 10;
+    var ballY = groundY - Math.max(r1, r2) - 5;
+
+    // 绘制小球
+    drawBall(S.x1, ballY, r1, '#4ecdc4', 'm₁', S.v1);
+    drawBall(S.x2, ballY, r2, '#ff6b6b', 'm₂', S.v2);
+
+    // 碰撞提示
+    if (S.collided) {
+      ctx.fillStyle = '#ffd93d';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('💥 碰撞!', W / 2, 40);
+    }
+
+    // 状态提示
+    ctx.fillStyle = '#8888a0';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    if (S.playing) {
+      ctx.fillText('t = ' + S.t.toFixed(2) + 's', W / 2, H - 15);
+    } else if (!S.collided) {
+      ctx.fillText('点击"播放"开始碰撞', W / 2, H - 15);
+    } else {
+      ctx.fillText('碰撞完成', W / 2, H - 15);
+    }
+  }
+
+  // 更新数据面板
+  function updateData() {
+    var p1 = CFG.m1 * S.v1, p2 = CFG.m2 * S.v2;
+    var pTotal = p1 + p2;
+    var ek1 = 0.5 * CFG.m1 * S.v1 * S.v1;
+    var ek2 = 0.5 * CFG.m2 * S.v2 * S.v2;
+    var ekTotal = ek1 + ek2;
+
+    document.getElementById('dataP1').innerHTML = p1.toFixed(1) + ' <span class="unit">kg·m/s</span>';
+    document.getElementById('dataP2').innerHTML = p2.toFixed(1) + ' <span class="unit">kg·m/s</span>';
+    document.getElementById('dataPTotal').innerHTML = pTotal.toFixed(1) + ' <span class="unit">kg·m/s</span>';
+    document.getElementById('dataEKTotal').innerHTML = ekTotal.toFixed(1) + ' <span class="unit">J</span>';
+
+    // 公式验证
+    var pBefore = CFG.m1 * CFG.v1 + CFG.m2 * CFG.v2;
+    document.getElementById('fmPBefore').textContent = pBefore.toFixed(1);
+    document.getElementById('fmPAfter').textContent = pTotal.toFixed(1);
+    var diff = Math.abs(pBefore - pTotal);
+    document.getElementById('fmVerify').textContent = diff < 0.1 ? '✓ 动量守恒' : '≈ 近似守恒';
+    document.getElementById('fmVerify').style.color = diff < 0.1 ? '#4ecdc4' : '#ffd93d';
+  }
+
+  // 动画循环
+  var lastTime = 0, animId = null;
+  function animate(timestamp) {
+    if (!S.playing) return;
+    if (!lastTime) lastTime = timestamp;
+    var dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    S.t += dt;
+
+    // 更新位置
+    S.x1 += S.v1 * 30 * dt;
+    S.x2 += S.v2 * 30 * dt;
+
+    // 检测碰撞
+    var r1 = Math.sqrt(CFG.m1) * 12 + 10;
+    var r2 = Math.sqrt(CFG.m2) * 12 + 10;
+    if (!S.collided && Math.abs(S.x1 - S.x2) < r1 + r2) {
+      S.collided = true;
+      var v = calcCollision();
+      S.v1 = v.v1;
+      S.v2 = v.v2;
+    }
+
+    // 边界反弹
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.width / dpr;
+    if (S.x1 < r1) { S.x1 = r1; S.v1 = Math.abs(S.v1); }
+    if (S.x1 > W - r1) { S.x1 = W - r1; S.v1 = -Math.abs(S.v1); }
+    if (S.x2 < r2) { S.x2 = r2; S.v2 = Math.abs(S.v2); }
+    if (S.x2 > W - r2) { S.x2 = W - r2; S.v2 = -Math.abs(S.v2); }
+
+    draw();
+    updateData();
+    if (S.playing) animId = requestAnimationFrame(animate);
+  }
+
+  // 重置
+  function reset() {
+    S.playing = false;
+    S.t = 0;
+    S.x1 = 200;
+    S.x2 = 600;
+    S.v1 = CFG.v1;
+    S.v2 = CFG.v2;
+    S.collided = false;
+    lastTime = 0;
+    if (animId) cancelAnimationFrame(animId);
+    document.getElementById('btnPlay').textContent = '▶ 播放';
+    draw();
+    updateData();
+  }
+
+  // 播放
+  document.getElementById('btnPlay').addEventListener('click', function() {
+    S.playing = !S.playing;
+    document.getElementById('btnPlay').textContent = S.playing ? '⏸ 暂停' : '▶ 播放';
+    if (S.playing) { lastTime = 0; animId = requestAnimationFrame(animate); }
+  });
+
+  // 重置
+  document.getElementById('btnReset').addEventListener('click', reset);
+
+  // 碰撞类型
+  document.getElementById('btnElastic').addEventListener('click', function() {
+    CFG.elastic = true;
+    this.style.background = 'var(--accent,#e94560)';
+    this.style.color = '#fff';
+    document.getElementById('btnInelastic').style.background = 'var(--border)';
+    document.getElementById('btnInelastic').style.color = 'var(--text-primary)';
+    reset();
+  });
+  document.getElementById('btnInelastic').addEventListener('click', function() {
+    CFG.elastic = false;
+    this.style.background = 'var(--accent,#e94560)';
+    this.style.color = '#fff';
+    document.getElementById('btnElastic').style.background = 'var(--border)';
+    document.getElementById('btnElastic').style.color = 'var(--text-primary)';
+    reset();
+  });
+
+  // 滑块
+  document.getElementById('sliderM1').addEventListener('input', function() {
+    CFG.m1 = parseFloat(this.value);
+    document.getElementById('valM1').textContent = CFG.m1.toFixed(1) + ' kg';
+    reset();
+  });
+  document.getElementById('sliderV1').addEventListener('input', function() {
+    CFG.v1 = parseFloat(this.value);
+    document.getElementById('valV1').textContent = CFG.v1.toFixed(1) + ' m/s';
+    reset();
+  });
+  document.getElementById('sliderM2').addEventListener('input', function() {
+    CFG.m2 = parseFloat(this.value);
+    document.getElementById('valM2').textContent = CFG.m2.toFixed(1) + ' kg';
+    reset();
+  });
+  document.getElementById('sliderV2').addEventListener('input', function() {
+    CFG.v2 = parseFloat(this.value);
+    document.getElementById('valV2').textContent = CFG.v2.toFixed(1) + ' m/s';
+    reset();
+  });
+
+  // 窗口自适应
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  // 初始化
+  resize();
+  updateData();
+})();
+</script>
+{% endblock %}

@@ -191,20 +191,20 @@
 
     /* --- 双缝挡板 --- */
     ctx.fillStyle='#1a1a2e';ctx.fillRect(slitX-3,0,6,H);
-    // 缝隙
-    var slitGap=15; // 两缝间距（像素）
+    // 缝隙 - 根据缝距参数动态调整
+    var slitGap = Math.max(10, CFG.d * 80); // 像素间距，与缝距成正比
     var slitWidth=6; // 缝宽
-    ctx.clearRect(slitX-3,cy-slitGap/2-slitWidth,6,slitWidth);
-    ctx.clearRect(slitX-3,cy+slitGap/2,6,slitWidth);
+    ctx.clearRect(slitX-3,cy-slitGap/2-slitWidth/2,6,slitWidth);
+    ctx.clearRect(slitX-3,cy+slitGap/2-slitWidth/2,6,slitWidth);
     // 缝隙发光
     ctx.fillStyle=lam.replace('rgb','rgba').replace(')',',0.6)');
-    ctx.fillRect(slitX-2,cy-slitGap/2-slitWidth+1,4,slitWidth-1);
-    ctx.fillRect(slitX-2,cy+slitGap/2+1,4,slitWidth-1);
+    ctx.fillRect(slitX-2,cy-slitGap/2-slitWidth/2+1,4,slitWidth-2);
+    ctx.fillRect(slitX-2,cy+slitGap/2-slitWidth/2+1,4,slitWidth-2);
 
     // 缝标签
     ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='10px sans-serif';ctx.textAlign='right';
-    ctx.fillText('S₁',slitX-10,cy-slitGap/2-1);
-    ctx.fillText('S₂',slitX-10,cy+slitGap/2+slitWidth+2);
+    ctx.fillText('S₁',slitX-10,cy-slitGap/2-5);
+    ctx.fillText('S₂',slitX-10,cy+slitGap/2+10);
     ctx.fillText('双缝',slitX-10,cy-35);
 
     /* --- 波传播（从双缝到屏幕） --- */
@@ -214,8 +214,8 @@
       var dy=(yPos-cy)/(screenX-slitX);
       // 从S1和S2发出的波
       for(var s=0;s<2;s++){
-        var sy=s===0?(cy-slitGap/2-1):(cy+slitGap/2+3);
-        var phaseOffset=s===0?0:Math.PI*d*0.0015/(CFG.lambda*1e-9)*0.5; // 简化
+        var sy=s===0?(cy-slitGap/2):(cy+slitGap/2);
+        var phaseOffset=s===0?0:Math.PI*CFG.d*1e-3*0.0015/(CFG.lambda*1e-9)*0.5;
         var waveAmp=0.08+0.05*Math.cos(8*(screenX-slitX)*0.01+S.t*4+phaseOffset);
         ctx.strokeStyle=lam.replace('rgb','rgba').replace(')',','+waveAmp.toFixed(2)+')');
         ctx.lineWidth=0.8;
@@ -231,11 +231,13 @@
     ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;
     ctx.strokeRect(screenX-5,screenTop,15,screenH);
 
-    // 绘制干涉条纹
+    // 绘制干涉条纹 - 根据条纹间距动态调整显示范围
     var lamM=CFG.lambda*1e-9;
     var dM=CFG.d*1e-3;
+    var dx_m = lamM * CFG.L / dM; // 条纹间距(米)
+    var yRange = dx_m * 3; // 显示3个条纹间距的范围
     for(var py=0;py<screenH;py++){
-      var y=(py-screenH/2)/screenH*0.02; // 物理距离(m)，映射到约±1cm
+      var y=(py-screenH/2)/screenH*2*yRange; // 物理距离(m)
       var I=intensity(y);
       ctx.fillStyle=lam.replace('rgb','rgba').replace(')',','+(I*0.9).toFixed(2)+')');
       ctx.fillRect(screenX-4,screenTop+py,13,1);
